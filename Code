@@ -1,0 +1,34 @@
+#include<iostream>
+#include<unistd.h>
+#include<sys/wait.h>
+#include<sys/mman.h>
+#include<semaphore.h>
+using namespace std;
+int main(){
+   int *buffer=(int*) mmap(NULL,sizeof(int),PROT_WRITE|PROT_READ,MAP_SHARED|MAP_ANONYMOUS,-1,0);
+   sem_t *e=(sem_t*) mmap(NULL,sizeof(sem_t),PROT_WRITE|PROT_READ,MAP_SHARED|MAP_ANONYMOUS,-1,0);
+   sem_t *ui=(sem_t*) mmap(NULL,sizeof(sem_t),PROT_WRITE|PROT_READ,MAP_SHARED|MAP_ANONYMOUS,-1,0);
+   sem_init(e,1,1);
+   sem_init(ui,1,0);
+    pid_t pro=fork();
+    if(pro==0){
+    for (int i=1;i<=10;i++){
+        sem_wait(ui);    
+      //  *buffer=i;
+    cout<<"consumed it"<<endl;
+    cout<<"\n";
+    sem_post(e);
+    sleep(1);
+    }
+    }
+    if(pro>0){
+     for (int i=1;i<=10;i++){
+        sem_wait(e);   
+       // *buffer=i; 
+    cout<<"Hello"<<endl;
+    sem_post(ui);
+    sleep(1);
+    }
+    }
+return 0;
+}
